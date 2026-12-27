@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>Mリーグ 成績一覧</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
+    th:nth-child(2), td:nth-child(2) { text-align: left; }
+    .ref { color: #777; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Mリーグ 成績一覧（2026H2）</h1>
+  <p id="meta">読み込み中...</p>
+  <table>
+    <thead>
+      <tr><th>順位</th><th>名前</th><th>合計</th><th>平均</th><th>参加</th><th>参考</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <script>
+    const API_BASE = "https://zrwt6rs5ml.execute-api.ap-northeast-1.amazonaws.com";
+    (async () => {
+      const res = await fetch(`${API_BASE}/seasons/2026H2/players`);
+      const data = await res.json();
+      const updated = data.meta && data.meta.updated_at ? data.meta.updated_at : "-";
+      const source = data.meta && data.meta.source_file ? data.meta.source_file : "-";
+      document.getElementById("meta").textContent = `更新: ${updated} / 元ファイル: ${source}`;
+      const tbody = document.getElementById("tbody");
+      for (const p of (data.players || [])) {
+        const tr = document.createElement("tr");
+        const refText = p.is_reference ? "参考" : "";
+        tr.innerHTML =
+          `<td>${p.rank}</td>` +
+          `<td>${p.player_code}</td>` +
+          `<td>${Number(p.total_score).toFixed(1)}</td>` +
+          `<td>${Number(p.avg_score).toFixed(1)}</td>` +
+          `<td>${p.games_played}</td>` +
+          `<td class="ref">${refText}</td>`;
+        tbody.appendChild(tr);
+      }
+    })();
+  </script>
+</body>
+</html>
